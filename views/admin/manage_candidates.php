@@ -41,145 +41,85 @@ require_once __DIR__ . '/../layout/header.php';
         <div class="mt-3 mt-md-0 d-flex gap-2">
             <!-- Election Filter -->
             <form method="GET" class="me-2">
-                <select name="election_id" class="form-select form-select-sm" onchange="this.form.submit()">
-                    <option value="">All Elections</option>
-                    <?php foreach ($elections as $ele): ?>
-                        <option value="<?php echo $ele['id']; ?>" <?php echo $ele['id'] == $election_id ? 'selected' : ''; ?>>
-                            <?php echo htmlspecialchars($ele['title']); ?>
-                        </option>
-                    <?php endforeach; ?>
-                </select>
+                <div class="input-group input-group-sm">
+                    <span class="input-group-text bg-white border-end-0">
+                        <i class="fas fa-filter text-primary"></i>
+                    </span>
+                    <select name="election_id" class="form-select border-start-0" onchange="this.form.submit()" style="padding-left: 0.5rem;">
+                        <option value="">All Elections</option>
+                        <?php foreach ($elections as $ele): ?>
+                            <option value="<?php echo $ele['id']; ?>" <?php echo $ele['id'] == $election_id ? 'selected' : ''; ?>>
+                                <?php echo htmlspecialchars($ele['title']); ?>
+                            </option>
+                        <?php endforeach; ?>
+                    </select>
+                </div>
             </form>
             
             <!-- Add New Button -->
-            <button class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#addCandidateModal">
+            <button class="btn btn-primary btn-sm d-flex align-items-center" data-bs-toggle="modal" data-bs-target="#addCandidateModal">
                 <i class="fas fa-plus me-1"></i> Add Candidate
             </button>
         </div>
     </div>
 
-    <!-- Statistics Cards -->
-    <div class="row mb-4">
-        <div class="col-xl-3 col-md-6 mb-4">
-            <div class="card border-left-primary shadow h-100 py-2">
-                <div class="card-body">
-                    <div class="row no-gutters align-items-center">
-                        <div class="col mr-2">
-                            <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">
-                                Total Candidates
-                            </div>
-                            <div class="h5 mb-0 font-weight-bold text-gray-800">
-                                <?php echo count($candidates); ?>
-                            </div>
-                        </div>
-                        <div class="col-auto">
-                            <i class="fas fa-users fa-2x text-gray-300"></i>
-                        </div>
-                    </div>
-                </div>
-            </div>
+    <!-- Status Badge -->
+    <?php if ($election_id): ?>
+    <div class="mb-4">
+        <div class="d-inline-flex align-items-center px-3 py-1 rounded-pill bg-light">
+            <span class="me-2">
+                <i class="fas fa-circle" style="color: <?php echo $election['status'] == 'active' ? '#28a745' : ($election['status'] == 'pending' ? '#ffc107' : '#6c757d'); ?>; font-size: 0.8rem;"></i>
+            </span>
+            <span class="text-muted small">
+                Election Status: 
+                <span class="fw-bold text-dark"><?php echo ucfirst($election['status'] ?? 'N/A'); ?></span>
+            </span>
         </div>
-        
-        <?php if ($election_id): ?>
-        <div class="col-xl-3 col-md-6 mb-4">
-            <div class="card border-left-success shadow h-100 py-2">
-                <div class="card-body">
-                    <div class="row no-gutters align-items-center">
-                        <div class="col mr-2">
-                            <div class="text-xs font-weight-bold text-success text-uppercase mb-1">
-                                Election Status
-                            </div>
-                            <div class="h5 mb-0 font-weight-bold text-gray-800">
-                                <?php echo ucfirst($election['status'] ?? 'N/A'); ?>
-                            </div>
-                        </div>
-                        <div class="col-auto">
-                            <i class="fas fa-vote-yea fa-2x text-gray-300"></i>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-        <?php endif; ?>
     </div>
+    <?php endif; ?>
 
     <!-- Main Content -->
     <div class="row">
-        <!-- Sidebar Filter -->
-        <div class="col-lg-3 mb-4">
-            <div class="card shadow">
-                <div class="card-header py-3">
-                    <h6 class="m-0 font-weight-bold text-primary">Filters</h6>
-                </div>
-                <div class="card-body">
-                    <div class="mb-3">
-                        <label class="form-label small">Search candidates...</label>
+        <!-- Candidates Grid -->
+        <div class="col-12">
+            <!-- View Controls -->
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h5 class="mb-0 text-gray-700">
+                    <?php echo $viewTitle; ?>
+                    <span class="badge bg-light text-dark border ms-2" style="font-size: 0.7rem; font-weight: normal;">
+                        <?php echo count($candidates); ?> candidates
+                    </span>
+                </h5>
+                <div class="d-flex align-items-center gap-2">
+                    <!-- Search -->
+                    <div class="position-relative">
                         <input type="text" class="form-control form-control-sm" id="searchInput" 
-                               placeholder="Type name or ID...">
+                               placeholder="Search candidates..." style="padding-left: 2.5rem; width: 200px;">
+                        <i class="fas fa-search position-absolute" style="left: 1rem; top: 50%; transform: translateY(-50%); color: #6c757d;"></i>
                     </div>
                     
-                    <div class="mb-3">
-                        <label class="form-label small">Filter by Position</label>
-                        <select class="form-select form-select-sm" id="positionFilter">
-                            <option value="">All Positions</option>
-                            <option value="President">President</option>
-                            <option value="Vice President">Vice President</option>
-                            <option value="Secretary">Secretary</option>
-                            <option value="Treasurer">Treasurer</option>
-                            <option value="Member">Member</option>
-                        </select>
-                    </div>
-                    
-                    <div class="d-grid">
-                        <button class="btn btn-outline-secondary btn-sm" id="resetFilters">
-                            <i class="fas fa-redo me-1"></i> Reset Filters
+                    <!-- View Toggle -->
+                    <div class="btn-group btn-group-sm" role="group">
+                        <button type="button" class="btn btn-outline-secondary active" id="gridViewBtn" style="border-right: 0;">
+                            <i class="fas fa-th-large"></i>
+                        </button>
+                        <button type="button" class="btn btn-outline-secondary" id="listViewBtn">
+                            <i class="fas fa-list"></i>
                         </button>
                     </div>
-                </div>
-            </div>
-            
-            <!-- Help Section -->
-            <div class="card shadow mt-4">
-                <div class="card-body">
-                    <h6 class="font-weight-bold text-primary mb-2">
-                        <i class="fas fa-info-circle me-1"></i> Quick Tips
-                    </h6>
-                    <ul class="small mb-0 ps-3">
-                        <li class="mb-1">Select an election to filter candidates</li>
-                        <li class="mb-1">Click on a candidate card to view details</li>
-                        <li class="mb-1">Use search to find specific candidates</li>
-                        <li>Closed elections won't appear in "Add Candidate"</li>
-                    </ul>
-                </div>
-            </div>
-        </div>
-
-        <!-- Candidates Grid -->
-        <div class="col-lg-9">
-            <!-- View Toggle -->
-            <div class="d-flex justify-content-between align-items-center mb-3">
-                <h5 class="mb-0">
-                    <?php echo $viewTitle; ?>
-                    <span class="badge bg-primary ms-2"><?php echo count($candidates); ?></span>
-                </h5>
-                <div class="btn-group btn-group-sm" role="group">
-                    <button type="button" class="btn btn-outline-primary active" id="gridViewBtn">
-                        <i class="fas fa-th-large"></i>
-                    </button>
-                    <button type="button" class="btn btn-outline-primary" id="listViewBtn">
-                        <i class="fas fa-list"></i>
-                    </button>
                 </div>
             </div>
 
             <!-- Candidates Display -->
             <?php if(empty($candidates)): ?>
-                <div class="card shadow">
+                <div class="card border-0 shadow-sm">
                     <div class="card-body text-center py-5">
-                        <i class="fas fa-user-slash fa-3x text-gray-300 mb-3"></i>
-                        <h5 class="text-gray-600">No Candidates Found</h5>
-                        <p class="text-muted">Start by adding a new candidate</p>
-                        <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addCandidateModal">
+                        <div class="mb-3">
+                            <i class="fas fa-user-plus fa-3x text-gray-200"></i>
+                        </div>
+                        <h5 class="text-gray-600 mb-2">No Candidates Yet</h5>
+                        <p class="text-muted mb-4">Start by adding candidates to this election</p>
+                        <button class="btn btn-primary btn-sm d-flex align-items-center mx-auto" data-bs-toggle="modal" data-bs-target="#addCandidateModal">
                             <i class="fas fa-plus me-1"></i> Add First Candidate
                         </button>
                     </div>
@@ -188,70 +128,87 @@ require_once __DIR__ . '/../layout/header.php';
                 <!-- Grid View -->
                 <div class="row" id="candidatesGridView">
                     <?php foreach ($candidates as $candidate): ?>
-                    <div class="col-xl-4 col-md-6 mb-4 candidate-card" 
-                         data-name="<?php echo strtolower($candidate['student_id']); ?>"
-                         data-position="<?php echo strtolower($candidate['position']); ?>">
-                        <div class="card shadow-sm border-left-primary h-100">
-                            <div class="card-body p-3">
-                                <div class="d-flex align-items-start">
-                                    <!-- Candidate Photo -->
-                                    <div class="flex-shrink-0">
-                                        <?php if(!empty($candidate['photo'])): ?>
-                                            <img src="/voting/public/assets/uploads/<?php echo $candidate['photo']; ?>" 
-                                                 class="rounded-circle border"
-                                                 style="width: 60px; height: 60px; object-fit: cover;">
-                                        <?php else: ?>
-                                            <div class="rounded-circle bg-secondary d-flex align-items-center justify-content-center"
-                                                 style="width: 60px; height: 60px;">
-                                                <i class="fas fa-user text-white"></i>
-                                            </div>
-                                        <?php endif; ?>
-                                    </div>
-                                    
-                                    <!-- Candidate Info -->
-                                    <div class="flex-grow-1 ms-3">
-                                        <h6 class="font-weight-bold text-primary mb-1">
+                    <div class="col-xl-4 col-md-6 mb-4 candidate-card">
+                        <div class="card border-0 shadow-sm h-100">
+                            <div class="card-body p-4">
+                                <!-- Candidate Header -->
+                                <div class="d-flex justify-content-between align-items-start mb-3">
+                                    <div>
+                                        <h6 class="fw-bold text-dark mb-1">
                                             <?php echo htmlspecialchars($candidate['student_id']); ?>
                                         </h6>
-                                        <div class="text-xs text-uppercase text-muted mb-1">
-                                            <i class="fas fa-bullhorn me-1"></i>
-                                            <?php echo htmlspecialchars($candidate['position']); ?>
-                                        </div>
-                                        <div class="text-xs text-muted mb-2">
-                                            <i class="fas fa-calendar me-1"></i>
-                                            <?php echo htmlspecialchars($candidate['election_title'] ?? 'N/A'); ?>
-                                        </div>
-                                        
-                                        <!-- Actions -->
-                                        <div class="d-flex gap-1 mt-2">
-                                            <a href="edit_candidate.php?id=<?php echo $candidate['id']; ?>" 
-                                               class="btn btn-outline-warning btn-sm rounded-pill px-3">
-                                                <i class="fas fa-edit me-1"></i> Edit
-                                            </a>
-                                            <form action="/voting/public/index.php?action=delete_candidate" 
-                                                  method="POST" 
-                                                  class="d-inline"
-                                                  onsubmit="return confirm('Are you sure you want to delete this candidate?');">
-                                                <?php echo csrf_field(); ?>
-                                                <input type="hidden" name="candidate_id" value="<?php echo $candidate['id']; ?>">
-                                                <button type="submit" class="btn btn-outline-danger btn-sm rounded-pill px-3">
-                                                    <i class="fas fa-trash me-1"></i> Delete
-                                                </button>
-                                            </form>
+                                        <div class="d-flex align-items-center gap-2">
+                                            <span class="badge bg-primary bg-opacity-10 text-primary rounded-pill px-3 py-1">
+                                                <?php echo htmlspecialchars($candidate['position']); ?>
+                                            </span>
+                                            <?php if($candidate['status'] ?? null): ?>
+                                                <span class="badge bg-success bg-opacity-10 text-success rounded-pill px-2 py-1 small">
+                                                    <?php echo ucfirst($candidate['status']); ?>
+                                                </span>
+                                            <?php endif; ?>
                                         </div>
                                     </div>
+                                    <!-- Edit Button -->
+                                    <a href="edit_candidate.php?id=<?php echo $candidate['id']; ?>" 
+                                       class="btn btn-sm btn-light border rounded-circle" 
+                                       data-bs-toggle="tooltip" 
+                                       title="Edit Candidate">
+                                        <i class="fas fa-edit text-primary"></i>
+                                    </a>
+                                </div>
+                                
+                                <!-- Election Info -->
+                                <div class="mb-3">
+                                    <p class="small text-muted mb-1">
+                                        <i class="fas fa-vote-yea me-1"></i>
+                                        Election
+                                    </p>
+                                    <p class="mb-0 small text-dark">
+                                        <?php echo htmlspecialchars($candidate['election_title'] ?? 'N/A'); ?>
+                                    </p>
                                 </div>
                                 
                                 <!-- Manifesto Preview -->
                                 <?php if(!empty($candidate['manifesto'])): ?>
-                                <div class="mt-3 pt-2 border-top">
-                                    <p class="small text-muted mb-1">Manifesto:</p>
-                                    <p class="small mb-0 text-truncate" style="max-width: 100%;">
-                                        <?php echo htmlspecialchars(substr($candidate['manifesto'], 0, 60)); ?>
-                                        <?php if(strlen($candidate['manifesto']) > 60): ?>...<?php endif; ?>
+                                <div class="border-top pt-3">
+                                    <p class="small text-muted mb-2">Manifesto</p>
+                                    <p class="small mb-0 text-dark" style="line-height: 1.5;">
+                                        <?php 
+                                        $manifesto = htmlspecialchars($candidate['manifesto']);
+                                        echo strlen($manifesto) > 80 ? substr($manifesto, 0, 80) . '...' : $manifesto;
+                                        ?>
                                     </p>
                                 </div>
                                 <?php endif; ?>
+                                
+                                <!-- Photo Preview -->
+                                <div class="mt-3 text-center">
+                                    <?php if(!empty($candidate['photo'])): ?>
+                                        <img src="/voting/public/assets/uploads/<?php echo $candidate['photo']; ?>" 
+                                             class="rounded-circle border"
+                                             style="width: 80px; height: 80px; object-fit: cover;"
+                                             alt="<?php echo htmlspecialchars($candidate['student_id']); ?>">
+                                    <?php else: ?>
+                                        <div class="rounded-circle bg-light d-inline-flex align-items-center justify-content-center border"
+                                             style="width: 80px; height: 80px;">
+                                            <i class="fas fa-user text-gray-400 fa-2x"></i>
+                                        </div>
+                                    <?php endif; ?>
+                                </div>
+                            </div>
+                            
+                            <!-- Footer Actions -->
+                            <div class="card-footer bg-white border-0 border-top pt-3">
+                                <div class="d-flex justify-content-between">
+                                    <span class="small text-muted">
+                                        <i class="fas fa-calendar me-1"></i>
+                                        <?php echo date('M d, Y', strtotime($candidate['created_at'] ?? 'now')); ?>
+                                    </span>
+                                    <a href="edit_candidate.php?id=<?php echo $candidate['id']; ?>" 
+                                       class="btn btn-sm btn-outline-primary rounded-pill px-3">
+                                        Manage <i class="fas fa-arrow-right ms-1 small"></i>
+                                    </a>
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -259,61 +216,57 @@ require_once __DIR__ . '/../layout/header.php';
                 </div>
                 
                 <!-- List View (Hidden by default) -->
-                <div class="card shadow d-none" id="candidatesListView">
+                <div class="card border-0 shadow-sm d-none" id="candidatesListView">
                     <div class="table-responsive">
-                        <table class="table table-hover mb-0">
-                            <thead class="bg-light">
-                                <tr>
-                                    <th>Candidate</th>
-                                    <th>Position</th>
-                                    <th>Election</th>
-                                    <th>Manifesto</th>
-                                    <th>Actions</th>
+                        <table class="table table-hover align-middle mb-0">
+                            <thead>
+                                <tr class="bg-light">
+                                    <th class="border-0 ps-4">Candidate</th>
+                                    <th class="border-0">Position</th>
+                                    <th class="border-0">Election</th>
+                                    <th class="border-0">Manifesto</th>
+                                    <th class="border-0 text-end pe-4">Actions</th>
                                 </tr>
                             </thead>
                             <tbody>
                                 <?php foreach ($candidates as $candidate): ?>
-                                <tr class="candidate-card"
-                                    data-name="<?php echo strtolower($candidate['student_id']); ?>"
-                                    data-position="<?php echo strtolower($candidate['position']); ?>">
-                                    <td>
+                                <tr class="border-top">
+                                    <td class="ps-4">
                                         <div class="d-flex align-items-center">
                                             <?php if(!empty($candidate['photo'])): ?>
                                                 <img src="/voting/public/assets/uploads/<?php echo $candidate['photo']; ?>" 
-                                                     class="rounded-circle me-2"
-                                                     style="width: 35px; height: 35px; object-fit: cover;">
+                                                     class="rounded-circle me-3 border"
+                                                     style="width: 40px; height: 40px; object-fit: cover;">
                                             <?php else: ?>
-                                                <div class="rounded-circle bg-secondary d-flex align-items-center justify-content-center me-2"
-                                                     style="width: 35px; height: 35px;">
-                                                    <i class="fas fa-user text-white small"></i>
+                                                <div class="rounded-circle bg-light d-flex align-items-center justify-content-center me-3 border"
+                                                     style="width: 40px; height: 40px;">
+                                                    <i class="fas fa-user text-gray-400"></i>
                                                 </div>
                                             <?php endif; ?>
-                                            <span class="font-weight-bold"><?php echo htmlspecialchars($candidate['student_id']); ?></span>
+                                            <div>
+                                                <span class="fw-bold d-block"><?php echo htmlspecialchars($candidate['student_id']); ?></span>
+                                                <small class="text-muted">ID: <?php echo $candidate['id']; ?></small>
+                                            </div>
                                         </div>
                                     </td>
                                     <td>
-                                        <span class="badge bg-primary"><?php echo htmlspecialchars($candidate['position']); ?></span>
+                                        <span class="badge bg-primary bg-opacity-10 text-primary px-3 py-1 rounded-pill">
+                                            <?php echo htmlspecialchars($candidate['position']); ?>
+                                        </span>
                                     </td>
-                                    <td class="small"><?php echo htmlspecialchars($candidate['election_title'] ?? 'N/A'); ?></td>
-                                    <td class="small text-truncate" style="max-width: 200px;">
-                                        <?php echo !empty($candidate['manifesto']) ? htmlspecialchars($candidate['manifesto']) : 'No manifesto'; ?>
+                                    <td class="small">
+                                        <?php echo htmlspecialchars($candidate['election_title'] ?? 'N/A'); ?>
                                     </td>
-                                    <td>
-                                        <div class="d-flex gap-1">
-                                            <a href="edit_candidate.php?id=<?php echo $candidate['id']; ?>" 
-                                               class="btn btn-sm btn-outline-warning">
-                                                <i class="fas fa-edit"></i>
-                                            </a>
-                                            <form action="/voting/public/index.php?action=delete_candidate" 
-                                                  method="POST"
-                                                  onsubmit="return confirm('Are you sure?');">
-                                                <?php echo csrf_field(); ?>
-                                                <input type="hidden" name="candidate_id" value="<?php echo $candidate['id']; ?>">
-                                                <button type="submit" class="btn btn-sm btn-outline-danger">
-                                                    <i class="fas fa-trash"></i>
-                                                </button>
-                                            </form>
-                                        </div>
+                                    <td style="max-width: 250px;">
+                                        <p class="small mb-0 text-truncate">
+                                            <?php echo !empty($candidate['manifesto']) ? htmlspecialchars($candidate['manifesto']) : '—'; ?>
+                                        </p>
+                                    </td>
+                                    <td class="text-end pe-4">
+                                        <a href="edit_candidate.php?id=<?php echo $candidate['id']; ?>" 
+                                           class="btn btn-sm btn-outline-primary rounded-pill px-3">
+                                            <i class="fas fa-edit me-1"></i> Edit
+                                        </a>
                                     </td>
                                 </tr>
                                 <?php endforeach; ?>
@@ -329,74 +282,161 @@ require_once __DIR__ . '/../layout/header.php';
 <!-- Add Candidate Modal -->
 <div class="modal fade" id="addCandidateModal" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-lg">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h5 class="modal-title">Add New Candidate</h5>
+        <div class="modal-content border-0">
+            <div class="modal-header bg-light border-0 pb-0 pt-4 px-4">
+                <div>
+                    <h5 class="modal-title text-dark mb-1">Add New Candidate</h5>
+                    <p class="text-muted small mb-0">Fill in the candidate details below</p>
+                </div>
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <form action="/voting/public/index.php?action=add_candidate" method="POST" enctype="multipart/form-data">
-                <div class="modal-body">
+                <div class="modal-body px-4 pt-0">
                     <?php echo csrf_field(); ?>
                     
-                    <div class="row">
-                        <div class="col-md-6 mb-3">
-                            <label class="form-label">Election *</label>
-                            <select class="form-select" name="election_id" required>
-                                <option value="">Select Election...</option>
-                                <?php foreach ($elections as $ele): ?>
-                                    <?php if($ele['status'] !== 'closed'): ?>
-                                    <option value="<?php echo $ele['id']; ?>" <?php echo $ele['id'] == $election_id ? 'selected' : ''; ?>>
-                                        <?php echo htmlspecialchars($ele['title']); ?>
-                                    </option>
-                                    <?php endif; ?>
-                                <?php endforeach; ?>
-                            </select>
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <div class="form-floating">
+                                <select class="form-select" name="election_id" id="electionSelect" required>
+                                    <option value="">Select Election</option>
+                                    <?php foreach ($elections as $ele): ?>
+                                        <?php if($ele['status'] !== 'closed'): ?>
+                                        <option value="<?php echo $ele['id']; ?>" <?php echo $ele['id'] == $election_id ? 'selected' : ''; ?>>
+                                            <?php echo htmlspecialchars($ele['title']); ?>
+                                        </option>
+                                        <?php endif; ?>
+                                    <?php endforeach; ?>
+                                </select>
+                                <label for="electionSelect">
+                                    <i class="fas fa-vote-yea me-1 text-primary"></i> Election *
+                                </label>
+                            </div>
                         </div>
-                        <div class="col-md-6 mb-3">
-                            <label class="form-label">Position *</label>
-                            <select class="form-select" name="position" required>
-                                <option value="">Select Position...</option>
-                                <option value="President">President</option>
-                                <option value="Vice President">Vice President</option>
-                                <option value="Secretary">Secretary</option>
-                                <option value="Treasurer">Treasurer</option>
-                                <option value="Member">Member</option>
-                            </select>
+                        <div class="col-md-6">
+                            <div class="form-floating">
+                                <select class="form-select" name="position" id="positionSelect" required>
+                                    <option value="">Select Position</option>
+                                    <option value="President">President</option>
+                                    <option value="Vice President">Vice President</option>
+                                    <option value="Secretary">Secretary</option>
+                                    <option value="Treasurer">Treasurer</option>
+                                    <option value="Member">Member</option>
+                                </select>
+                                <label for="positionSelect">
+                                    <i class="fas fa-bullhorn me-1 text-primary"></i> Position *
+                                </label>
+                            </div>
                         </div>
                     </div>
                     
-                    <div class="row">
-                        <div class="col-md-6 mb-3">
-                            <label class="form-label">Student ID *</label>
-                            <input type="text" class="form-control" name="student_id" required 
-                                   placeholder="e.g. ST12345" pattern="[A-Za-z0-9]+" title="Alphanumeric characters only">
+                    <div class="row g-3 mt-1">
+                        <div class="col-md-6">
+                            <div class="form-floating">
+                                <input type="text" class="form-control" name="student_id" id="studentId" required 
+                                       placeholder="ST12345" pattern="[A-Za-z0-9]+">
+                                <label for="studentId">
+                                    <i class="fas fa-id-card me-1 text-primary"></i> Student ID *
+                                </label>
+                            </div>
                         </div>
-                        <div class="col-md-6 mb-3">
-                            <label class="form-label">Candidate Photo</label>
-                            <input type="file" class="form-control" name="photo" accept="image/*">
-                            <div class="form-text small">Optional. Max size: 2MB</div>
+                        <div class="col-md-6">
+                            <div class="form-floating">
+                                <input type="file" class="form-control" name="photo" id="photoInput" accept="image/*">
+                                <label for="photoInput">
+                                    <i class="fas fa-camera me-1 text-primary"></i> Candidate Photo
+                                </label>
+                            </div>
                         </div>
                     </div>
 
-                    <div class="mb-3">
-                        <label class="form-label">Manifesto / Slogan</label>
-                        <textarea class="form-control" name="manifesto" rows="3" 
-                                  placeholder="Describe your campaign platform, goals, or slogan..."></textarea>
-                        <div class="form-text small">This will be displayed to voters</div>
+                    <div class="mt-3">
+                        <label class="form-label text-dark mb-2">
+                            <i class="fas fa-file-alt me-1 text-primary"></i> Manifesto / Campaign Statement
+                        </label>
+                        <textarea class="form-control" name="manifesto" rows="4" 
+                                  placeholder="Describe the candidate's platform, goals, or campaign slogan..."></textarea>
+                        <div class="form-text text-muted small">
+                            This will be displayed to voters during the election
+                        </div>
                     </div>
                 </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-                    <button type="submit" class="btn btn-primary">Add Candidate</button>
+                <div class="modal-footer border-0 bg-light px-4 pb-4">
+                    <button type="button" class="btn btn-outline-secondary rounded-pill px-4" data-bs-dismiss="modal">
+                        Cancel
+                    </button>
+                    <button type="submit" class="btn btn-primary rounded-pill px-4 d-flex align-items-center">
+                        <i class="fas fa-plus me-2"></i> Add Candidate
+                    </button>
                 </div>
             </form>
         </div>
     </div>
 </div>
 
-<!-- JavaScript for Filters and Toggle -->
+<style>
+    /* Custom Styles */
+    .candidate-card {
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    
+    .candidate-card:hover {
+        transform: translateY(-2px);
+    }
+    
+    .candidate-card .card:hover {
+        box-shadow: 0 .5rem 1rem rgba(0,0,0,.15) !important;
+    }
+    
+    /* Form styles */
+    .form-control, .form-select {
+        border-radius: 0.5rem;
+        border: 1px solid #dee2e6;
+        transition: all 0.2s;
+    }
+    
+    .form-control:focus, .form-select:focus {
+        border-color: #667eea;
+        box-shadow: 0 0 0 0.25rem rgba(102, 126, 234, 0.15);
+    }
+    
+    /* Badge styles */
+    .badge.bg-opacity-10 {
+        background-color: rgba(var(--bs-primary-rgb), 0.1) !important;
+    }
+    
+    /* Table styles */
+    .table > :not(caption) > * > * {
+        padding: 1rem 0.5rem;
+    }
+    
+    /* Modal styles */
+    .modal-content {
+        border-radius: 1rem;
+    }
+    
+    /* Search input */
+    #searchInput {
+        border-radius: 2rem;
+        border: 1px solid #dee2e6;
+        padding-left: 2.5rem;
+        transition: all 0.2s;
+    }
+    
+    #searchInput:focus {
+        border-color: #667eea;
+        box-shadow: 0 0 0 0.25rem rgba(102, 126, 234, 0.15);
+        width: 250px !important;
+    }
+</style>
+
 <script>
 document.addEventListener('DOMContentLoaded', function() {
+    // Initialize tooltips
+    var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+    var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
+        return new bootstrap.Tooltip(tooltipTriggerEl);
+    });
+    
     // View Toggle
     const gridViewBtn = document.getElementById('gridViewBtn');
     const listViewBtn = document.getElementById('listViewBtn');
@@ -408,6 +448,8 @@ document.addEventListener('DOMContentLoaded', function() {
         listView.classList.add('d-none');
         gridViewBtn.classList.add('active');
         listViewBtn.classList.remove('active');
+        gridViewBtn.classList.replace('btn-outline-secondary', 'btn-secondary');
+        listViewBtn.classList.replace('btn-secondary', 'btn-outline-secondary');
     });
     
     listViewBtn.addEventListener('click', function() {
@@ -415,41 +457,38 @@ document.addEventListener('DOMContentLoaded', function() {
         listView.classList.remove('d-none');
         gridViewBtn.classList.remove('active');
         listViewBtn.classList.add('active');
+        gridViewBtn.classList.replace('btn-secondary', 'btn-outline-secondary');
+        listViewBtn.classList.replace('btn-outline-secondary', 'btn-secondary');
     });
     
     // Search Filter
     const searchInput = document.getElementById('searchInput');
-    const positionFilter = document.getElementById('positionFilter');
     const candidateCards = document.querySelectorAll('.candidate-card');
     
-    function filterCandidates() {
-        const searchTerm = searchInput.value.toLowerCase();
-        const positionTerm = positionFilter.value.toLowerCase();
+    searchInput.addEventListener('input', function() {
+        const searchTerm = this.value.toLowerCase();
         
         candidateCards.forEach(card => {
-            const name = card.getAttribute('data-name');
-            const position = card.getAttribute('data-position');
-            
-            const matchesSearch = name.includes(searchTerm);
-            const matchesPosition = positionTerm === '' || position === positionTerm;
-            
-            if (matchesSearch && matchesPosition) {
+            const cardText = card.textContent.toLowerCase();
+            if (cardText.includes(searchTerm)) {
                 card.style.display = '';
             } else {
                 card.style.display = 'none';
             }
         });
-    }
-    
-    searchInput.addEventListener('input', filterCandidates);
-    positionFilter.addEventListener('change', filterCandidates);
-    
-    // Reset Filters
-    document.getElementById('resetFilters').addEventListener('click', function() {
-        searchInput.value = '';
-        positionFilter.value = '';
-        filterCandidates();
     });
+    
+    // Photo preview for modal (optional enhancement)
+    const photoInput = document.getElementById('photoInput');
+    if (photoInput) {
+        photoInput.addEventListener('change', function(e) {
+            const fileName = e.target.files[0]?.name;
+            if (fileName) {
+                const label = document.querySelector('label[for="photoInput"]');
+                label.innerHTML = `<i class="fas fa-camera me-1 text-primary"></i> ${fileName}`;
+            }
+        });
+    }
 });
 </script>
 

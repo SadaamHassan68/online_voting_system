@@ -71,6 +71,12 @@ class User {
         return $stmt->fetchAll();
     }
 
+    public function getAllAdmins() {
+        $sql = "SELECT * FROM users WHERE role = 'admin'";
+        $stmt = $this->pdo->query($sql);
+        return $stmt->fetchAll();
+    }
+
     public function countStudents() {
         $sql = "SELECT count(*) FROM users WHERE role = 'student'";
         $stmt = $this->pdo->query($sql);
